@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>得到大脑 · 产品演示</title>
+  <style>
+    :root {
+      --ink: #14211d;
+      --muted: #728079;
+      --line: #d8dfda;
+      --paper: #f4f7f4;
+      --panel: #ffffff;
+      --mint: #b8f2cf;
+      --green: #176c4b;
+      --lime: #d8f86d;
+      --coral: #f07b5b;
+      --blue: #6fc4d7;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #101714; color: var(--ink); font-family: Inter, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    body { display: grid; place-items: center; padding: 22px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .video-shell { width: min(1440px, 100%); }
+    .stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: var(--paper); box-shadow: 0 30px 80px #050a08aa; isolation: isolate; }
+    .stage::before { content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; border: 1px solid #ffffff3b; border-radius: inherit; }
+    .grain { position: absolute; inset: -20%; z-index: 19; opacity: .06; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); mix-blend-mode: multiply; }
+    .subtitle { position: absolute; left: 50%; bottom: 8%; z-index: 24; width: min(72%, 830px); padding: 11px 18px; border: 1px solid #ffffff35; border-radius: 5px; background: #07100cd9; color: #fff; font-size: clamp(13px, 1.5vw, 21px); line-height: 1.45; text-align: center; letter-spacing: .015em; transform: translateX(-50%) translateY(14px); opacity: 0; transition: opacity .35s ease, transform .45s ease; pointer-events: none; }
+    .subtitle.show { transform: translateX(-50%); opacity: 1; }
+
+    .scene { position: absolute; inset: 0; padding: clamp(24px, 4.2vw, 72px); opacity: 0; transform: translateY(22px) scale(.985); transition: opacity .65s ease, transform .8s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+    .scene.active { opacity: 1; transform: none; pointer-events: auto; }
+    .scene.out { opacity: 0; transform: translateY(-18px) scale(1.015); }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--green); font-size: 11px; letter-spacing: .16em; font-weight: 700; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 21px; height: 2px; background: var(--coral); }
+    h1, h2, p { margin: 0; }
+    h1 { margin-top: 18px; max-width: 710px; font-size: clamp(42px, 6.5vw, 98px); line-height: .97; letter-spacing: -.045em; font-weight: 760; }
+    h2 { font-size: clamp(28px, 4vw, 56px); line-height: 1.03; letter-spacing: -.04em; font-weight: 750; }
+    .lead { margin-top: 24px; max-width: 470px; color: var(--muted); font-size: clamp(14px, 1.25vw, 19px); line-height: 1.55; }
+    .brand { position: absolute; top: clamp(24px, 4.2vw, 72px); right: clamp(24px, 4.2vw, 72px); display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; }
+    .brand-mark { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 7px; background: var(--ink); color: var(--lime); font-size: 14px; }
+    .brand small { color: var(--muted); font-size: 10px; font-weight: 600; }
+    .stamp { position: absolute; left: clamp(24px, 4.2vw, 72px); bottom: clamp(24px, 4.2vw, 72px); color: var(--muted); font-size: 10px; letter-spacing: .12em; }
+
+    /* Scene 01 */
+    #scene-hero { background: var(--paper); }
+    #scene-hero .sun { position: absolute; right: -7%; top: -15%; width: 54%; aspect-ratio: 1; border-radius: 50%; background: var(--mint); opacity: .82; }
+    #scene-hero .orbit { position: absolute; right: 9%; top: 10%; width: 38%; aspect-ratio: 1; border: 1px solid #176c4b3f; border-radius: 50%; }
+    #scene-hero .orbit::after { content: ""; position: absolute; left: 17%; top: 44%; width: 12px; height: 12px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 8px #f07b5b24; }
+    #scene-hero .headline-tag { display: inline-flex; margin-top: 34px; padding: 8px 13px; border: 1px solid var(--ink); border-radius: 99px; font-size: 12px; font-weight: 700; }
+    #scene-hero .word { display: inline-block; color: var(--green); }
+    #scene-hero .hero-card { position: absolute; right: 13%; bottom: 11%; width: 31%; min-width: 270px; padding: 18px; border: 1px solid #14211d28; border-radius: 10px; background: #ffffffe8; box-shadow: 0 24px 50px #176c4b1c; transform: rotate(4deg); }
+    #scene-hero .hero-card .mini-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; }
+    #scene-hero .hero-card strong { display: block; margin: 17px 0 10px; font-size: clamp(17px, 2vw, 27px); line-height: 1.1; }
+    #scene-hero .hero-card .bar { height: 7px; margin-top: 8px; border-radius: 99px; background: #e1e9e4; overflow: hidden; }
+    #scene-hero .hero-card .bar i { display: block; width: 72%; height: 100%; background: var(--green); border-radius: inherit; }
+
+    /* Scene 02 */
+    #scene-library { background: #e9efeb; }
+    .ui-window { position: absolute; inset: 13% 8% 10%; display: grid; grid-template-columns: 22% 1fr; overflow: hidden; border: 1px solid #14211d26; border-radius: 10px; background: var(--panel); box-shadow: 0 30px 70px #10241a20; }
+    .ui-side { padding: 22px 16px; background: #f4f7f4; border-right: 1px solid var(--line); }
+    .ui-side .side-logo { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 750; }
+    .side-logo b { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 5px; background: var(--ink); color: var(--lime); font-size: 10px; }
+    .side-nav { margin-top: 38px; display: grid; gap: 9px; color: var(--muted); font-size: 11px; }
+    .side-nav span { padding: 8px 9px; border-radius: 5px; }
+    .side-nav span:first-child { color: var(--ink); background: var(--mint); font-weight: 700; }
+    .ui-main { padding: 24px 28px; }
+    .ui-main .toolbar { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 10px; }
+    .search { width: 41%; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); }
+    .search::before { content: "⌕"; margin-right: 7px; color: var(--ink); font-size: 13px; }
+    .library-title { margin-top: 27px; font-size: clamp(22px, 3vw, 41px); letter-spacing: -.04em; }
+    .library-meta { margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .note-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 25px; }
+    .note { min-height: 130px; padding: 15px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+    .note .note-type { color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .1em; }
+    .note h3 { margin-top: 13px; font-size: 14px; line-height: 1.2; }
+    .note p { margin-top: 9px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .note.highlight { background: var(--lime); border-color: transparent; transform: translateY(-8px); }
+    .cursor { position: absolute; left: 46%; top: 44%; width: 18px; height: 24px; z-index: 3; transform: rotate(-18deg); filter: drop-shadow(1px 2px 2px #0003); }
+    .cursor::before { content: ""; position: absolute; width: 0; height: 0; border-left: 7px solid #fff; border-top: 15px solid transparent; border-bottom: 8px solid transparent; }
+    .cursor::after { content: ""; position: absolute; left: 7px; top: 13px; width: 7px; height: 12px; background: #fff; transform: rotate(-36deg); border-radius: 2px; }
+
+    /* Scene 03 */
+    #scene-ai { background: var(--ink); color: #f2f7f1; }
+    #scene-ai .eyebrow { color: var(--lime); }
+    #scene-ai .ai-layout { display: grid; grid-template-columns: .9fr 1.1fr; gap: 7%; align-items: center; height: 100%; }
+    #scene-ai .lead { color: #a9b9b0; }
+    .ai-prompt { margin-top: 30px; display: inline-flex; align-items: center; gap: 9px; padding: 10px 14px; border: 1px solid #d8f86d66; border-radius: 6px; color: var(--lime); font-size: 11px; }
+    .ai-prompt i { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px #d8f86d1f; }
+    .brain { position: relative; width: min(47vw, 560px); aspect-ratio: 1; margin-left: auto; }
+    .brain::before { content: ""; position: absolute; inset: 12%; border: 1px solid #d8f86d57; border-radius: 50%; }
+    .brain::after { content: ""; position: absolute; inset: 26%; border: 1px dashed #f07b5b99; border-radius: 50%; }
+    .node { position: absolute; z-index: 2; display: grid; place-items: center; width: 67px; height: 67px; border-radius: 50%; color: var(--ink); background: var(--lime); font-size: 10px; font-weight: 750; text-align: center; box-shadow: 0 0 0 11px #d8f86d15; }
+    .node.n1 { left: 4%; top: 36%; } .node.n2 { right: 5%; top: 25%; background: var(--coral); box-shadow: 0 0 0 11px #f07b5b18; } .node.n3 { right: 17%; bottom: 6%; background: var(--blue); box-shadow: 0 0 0 11px #6fc4d71a; } .node.n4 { left: 35%; bottom: 10%; background: #f6f8f2; box-shadow: 0 0 0 11px #ffffff14; }
+    .brain svg { position: absolute; inset: 9%; width: 82%; height: 82%; overflow: visible; }
+    .brain line { stroke: #d8f86d66; stroke-width: 1; stroke-dasharray: 4 7; }
+    .brain .core { position: absolute; left: 40%; top: 39%; width: 20%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #f2f7f1; color: var(--ink); font-size: 11px; font-weight: 800; box-shadow: 0 0 0 18px #f2f7f110; }
+
+    /* Scene 04 */
+    #scene-final { background: var(--coral); color: #fffdf9; }
+    #scene-final .eyebrow { color: #fffdf9; }
+    #scene-final .eyebrow::before { background: var(--lime); }
+    #scene-final .final-layout { display: flex; height: 100%; align-items: flex-end; justify-content: space-between; gap: 30px; }
+    #scene-final h2 { max-width: 700px; font-size: clamp(38px, 6.8vw, 96px); }
+    #scene-final .lead { color: #fff1e9; max-width: 400px; }
+    .final-pill { display: inline-flex; align-items: center; gap: 10px; margin-top: 30px; padding: 12px 15px; border-radius: 99px; color: var(--ink); background: var(--lime); font-size: 12px; font-weight: 750; }
+    .final-pill span { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+    .final-mark { width: min(28vw, 330px); aspect-ratio: 1; display: grid; place-items: center; border: 1px solid #fff8; border-radius: 50%; font-size: clamp(60px, 10vw, 140px); font-weight: 800; letter-spacing: -.09em; }
+    .final-mark span { transform: translate(-4%, -3%); }
+
+    .controls { display: flex; align-items: center; gap: 13px; padding: 13px 4px 0; color: #d4dfd8; }
+    .control-btn { width: 36px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid #53635a; border-radius: 6px; background: #1e2924; color: #eff7f0; font-size: 13px; }
+    .control-btn:hover, .control-btn:focus-visible { border-color: var(--lime); color: var(--lime); outline: none; }
+    .control-btn.on { border-color: var(--lime); background: #2c3a22; color: var(--lime); }
+    .time { min-width: 91px; font-variant-numeric: tabular-nums; font-size: 11px; color: #9eaca3; }
+    .timeline { position: relative; flex: 1; height: 27px; display: flex; align-items: center; }
+    .timeline input { width: 100%; accent-color: var(--lime); cursor: pointer; }
+    .chapters { display: flex; gap: 7px; }
+    .chapter { width: 8px; height: 8px; border: 1px solid #718177; border-radius: 50%; background: transparent; padding: 0; }
+    .chapter.active { border-color: var(--lime); background: var(--lime); }
+    .hint { margin-left: auto; color: #718177; font-size: 10px; }
+
+    @media (max-width: 720px) {
+      body { padding: 8px; }
+      .stage { border-radius: 9px; }
+      .scene { padding: 23px; }
+      h1 { max-width: 80%; }
+      .brand { top: 23px; right: 23px; }
+      #scene-hero .hero-card { right: 8%; bottom: 9%; width: 48%; min-width: 0; }
+      .ui-window { inset: 13% 5% 9%; grid-template-columns: 27% 1fr; }
+      .ui-side { padding: 14px 9px; } .ui-main { padding: 15px 16px; }
+      .side-nav { margin-top: 22px; font-size: 9px; }
+      .side-nav span { padding: 6px 5px; }
+      .note-grid { gap: 6px; margin-top: 15px; }
+      .note { min-height: 98px; padding: 9px; } .note h3 { margin-top: 8px; font-size: 10px; } .note p { margin-top: 5px; font-size: 8px; }
+      #scene-ai .ai-layout { grid-template-columns: 1fr; gap: 0; align-content: center; }
+      #scene-ai .brain { position: absolute; right: -7%; bottom: -12%; width: 65%; opacity: .62; }
+      #scene-ai h2 { max-width: 74%; }
+      .final-layout { align-items: center !important; } .final-mark { width: 31vw; } #scene-final .lead { max-width: 45%; }
+      .hint { display: none; }
+    }
+    body.export { padding: 0; overflow: hidden; }
+    .export .video-shell { width: 100vw; }
+    .export .stage { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+    .export .controls { display: none; }
+  </style>
+</head>
+<body>
+  <main class="video-shell" aria-label="得到大脑产品演示视频">
+    <audio id="soundtrack" preload="auto" loop src="ambient-bed.wav"></audio>
+    <div class="stage" id="stage">
+      <div class="grain"></div>
+      <div class="subtitle show" id="subtitle" aria-live="polite">把散落的灵感，变成你的大脑。</div>
+
+      <section class="scene active" id="scene-hero" data-start="0" data-end="7.5">
+        <div class="sun"></div><div class="orbit"></div>
+        <div class="brand"><span class="brand-mark">得</span><span>得到大脑 <small>KNOWLEDGE OS</small></span></div>
+        <div class="eyebrow">A NEW WAY TO THINK</div>
+        <h1>把散落的灵感，<br><span class="word">变成你的大脑。</span></h1>
+        <p class="lead">一个可以持续生长的知识工作台。记录、连接、再创造，全部发生在同一个地方。</p>
+        <div class="headline-tag">30 秒看懂 · 知识管理的新入口</div>
+        <div class="hero-card"><div class="mini-top"><span>本周洞察</span><span>04 / 12</span></div><strong>好奇心，<br>是最短的路径。</strong><div class="bar"><i></i></div></div>
+        <div class="stamp">01 — START WITH A THOUGHT</div>
+      </section>
+
+      <section class="scene" id="scene-library" data-start="7.5" data-end="15">
+        <div class="brand"><span class="brand-mark">得</span><span>得到大脑 <small>YOUR LIBRARY</small></span></div>
+        <div class="eyebrow">CAPTURE WITHOUT FRICTION</div>
+        <div class="ui-window">
+          <aside class="ui-side"><div class="side-logo"><b>得</b> 得到大脑</div><nav class="side-nav"><span>全部笔记</span><span>灵感收集</span><span>待读清单</span><span>我的专题</span></nav></aside>
+          <div class="ui-main"><div class="toolbar"><div class="search">搜索你的知识</div><span>+ 新建笔记</span></div><div class="library-title">你的知识库</div><div class="library-meta">128 条内容 · 最近更新 2 分钟前</div><div class="note-grid"><article class="note highlight"><div class="note-type">INSIGHT</div><h3>关于长期主义的 3 个误解</h3><p>来自《得到·每天听本书》</p></article><article class="note"><div class="note-type">CLIP</div><h3>城市为什么需要留白？</h3><p>网页摘录 · 2026/08/09</p></article><article class="note"><div class="note-type">VOICE</div><h3>周会上的新想法</h3><p>语音转写 · 01:42</p></article></div></div>
+          <div class="cursor" aria-hidden="true"></div>
+        </div>
+        <div class="stamp">02 — COLLECT EVERYTHING</div>
+      </section>
+
+      <section class="scene" id="scene-ai" data-start="15" data-end="23">
+        <div class="brand"><span class="brand-mark" style="background:#f2f7f1;color:#176c4b">得</span><span>得到大脑 <small style="color:#8da198">AI SYNTHESIS</small></span></div>
+        <div class="ai-layout"><div><div class="eyebrow">LET IDEAS TALK TO EACH OTHER</div><h2 style="margin-top:18px">让 AI 帮你<br>看见连接。</h2><p class="lead">它读懂你的全部笔记，提炼出被忽略的关联。每一次提问，都是一次新的发现。</p><div class="ai-prompt"><i></i> “把关于长期主义的笔记串起来”</div></div><div class="brain"><svg viewBox="0 0 500 500" aria-hidden="true"><line x1="85" y1="220" x2="210" y2="245"/><line x1="410" y1="165" x2="290" y2="240"/><line x1="370" y1="410" x2="267" y2="302"/><line x1="180" y1="390" x2="235" y2="285"/><line x1="120" y1="220" x2="380" y2="165"/><line x1="180" y1="390" x2="370" y2="410"/></svg><div class="core">AI</div><div class="node n1">阅读<br>方法</div><div class="node n2">长期<br>主义</div><div class="node n3">行动<br>清单</div><div class="node n4">你的<br>洞察</div></div></div>
+        <div class="stamp" style="color:#80968a">03 — SYNTHESIZE A NEW IDEA</div>
+      </section>
+
+      <section class="scene" id="scene-final" data-start="23" data-end="30">
+        <div class="brand"><span class="brand-mark" style="background:#fffdf9;color:#f07b5b">得</span><span>得到大脑 <small style="color:#ffe6dc">MAKE IT YOURS</small></span></div>
+        <div class="final-layout"><div><div class="eyebrow">YOUR SECOND BRAIN, FINALLY IN SYNC</div><h2 style="margin-top:20px">今天记下，<br>明天用上。</h2><p class="lead">从一个想法开始，让知识真正成为你的生产力。</p><div class="final-pill"><span></span> 开始构建你的知识系统</div></div><div class="final-mark"><span>得</span></div></div>
+        <div class="stamp" style="color:#ffe6dc">04 — TURN KNOWLEDGE INTO MOMENTUM</div>
+      </section>
+    </div>
+
+    <div class="controls" aria-label="视频控制">
+      <button class="control-btn" id="play" title="播放 / 暂停" aria-label="播放或暂停">▶</button>
+      <div class="time"><span id="current">00:00</span> / 00:30</div>
+      <div class="timeline"><input id="seek" type="range" min="0" max="30" value="0" step="0.01" aria-label="视频进度"></div>
+      <div class="chapters" aria-label="场景跳转"><button class="chapter active" data-time="0" title="开场" aria-label="开场"></button><button class="chapter" data-time="7.5" title="知识库" aria-label="知识库"></button><button class="chapter" data-time="15" title="AI 连接" aria-label="AI 连接"></button><button class="chapter" data-time="23" title="结尾" aria-label="结尾"></button></div>
+      <button class="control-btn on" id="voice" title="旁白开关" aria-label="旁白开关">声</button>
+      <button class="control-btn" id="music" title="音乐开关" aria-label="音乐开关">♫</button>
+      <span class="hint">点击场景圆点快速跳转</span>
+    </div>
+  </main>
+
+  <script>
+    if (new URLSearchParams(location.search).has('export')) document.body.classList.add('export');
+    const duration = 30;
+    let currentTime = 0;
+    let playing = false;
+    let voiceEnabled = true;
+    let musicEnabled = false;
+    let lastNarration = -1, speakingIndex = -1;
+    const narration = [
+      { start: 0, target: 7.5, text: '把灵感，变成你的大脑。记录、连接、创造，在这里发生。', parts: [['把灵感，', 1.82, .98], ['变成你的大脑。', 1.62, 1.14], ['记录、连接、创造，', 1.78, 1.0], ['在这里发生。', 1.66, 1.08]] },
+      { start: 7.5, target: 7.5, text: '网页、语音和想法，随时收进你的知识库。', parts: [['网页、语音和想法，', 1.86, .98], ['随时收进', 1.72, 1.04], ['你的知识库。', 1.62, 1.14]] },
+      { start: 15, target: 8, text: '让 AI 读懂笔记，发现那些看不见的连接。', parts: [['让 AI 读懂笔记，', 1.84, .99], ['发现', 1.72, 1.06], ['那些看不见的连接。', 1.60, 1.14]] },
+      { start: 23, target: 7, text: '今天记下，明天用上。开始构建你的知识系统。', parts: [['今天记下，', 1.76, 1.0], ['明天用上。', 1.56, 1.16], ['开始构建', 1.72, 1.05], ['你的知识系统。', 1.58, 1.14]] }
+    ];
+    let lastFrame = performance.now();
+    const scenes = [...document.querySelectorAll('.scene')];
+    const seek = document.querySelector('#seek');
+    const current = document.querySelector('#current');
+    const play = document.querySelector('#play');
+    const subtitle = document.querySelector('#subtitle');
+    const soundtrack = document.querySelector('#soundtrack');
+    soundtrack.volume = .16;
+    const chapters = [...document.querySelectorAll('.chapter')];
+
+    function fmt(value) {
+      const seconds = Math.max(0, Math.min(duration, value));
+      return `00:${String(Math.floor(seconds)).padStart(2, '0')}`;
+    }
+    function setScene(time) {
+      const index = scenes.findIndex(scene => time >= Number(scene.dataset.start) && time < Number(scene.dataset.end));
+      scenes.forEach((scene, i) => scene.classList.toggle('active', i === (index < 0 ? scenes.length - 1 : index)));
+      chapters.forEach((chapter, i) => chapter.classList.toggle('active', i === (index < 0 ? chapters.length - 1 : index)));
+      const line = narration[index < 0 ? narration.length - 1 : index];
+      subtitle.textContent = line.text;
+      subtitle.classList.add('show');
+      if (voiceEnabled && playing && lastNarration !== (index < 0 ? narration.length - 1 : index)) {
+        speak(index < 0 ? narration.length - 1 : index);
+      }
+    }
+    function speak(index) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      speakingIndex = index;
+      const parts = narration[index].parts;
+      const chineseVoice = speechSynthesis.getVoices().find(v => /zh[-_]?CN|Chinese/i.test(v.lang + v.name));
+      const speakPart = partIndex => {
+        if (speakingIndex !== index || !playing || !voiceEnabled || partIndex >= parts.length) return;
+        const [text, rate, pitch] = parts[partIndex];
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';
+        utterance.rate = rate;
+        utterance.pitch = pitch;
+        utterance.volume = 1;
+        if (chineseVoice) utterance.voice = chineseVoice;
+        utterance.onend = () => speakPart(partIndex + 1);
+        window.speechSynthesis.speak(utterance);
+      };
+      speakPart(0);
+      lastNarration = index;
+    }
+    async function startMusic() {
+      if (!musicEnabled) return;
+      soundtrack.currentTime = currentTime % soundtrack.duration || 0;
+      try { await soundtrack.play(); } catch (error) { musicEnabled = false; document.querySelector('#music').classList.remove('on'); }
+    }
+    function stopMusic() { soundtrack.pause(); }
+    async function resumeMusic() { await startMusic(); }
+    function render(now) {
+      if (playing) {
+        currentTime += (now - lastFrame) / 1000;
+        if (currentTime >= duration) { currentTime = 0; lastNarration = -1; speakingIndex = -1; speechSynthesis.cancel(); soundtrack.currentTime = 0; }
+      }
+      lastFrame = now;
+      seek.value = currentTime;
+      current.textContent = fmt(currentTime);
+      setScene(currentTime);
+      requestAnimationFrame(render);
+    }
+    play.addEventListener('click', async () => { playing = !playing; play.textContent = playing ? 'Ⅱ' : '▶'; if (playing) { musicEnabled = true; document.querySelector('#music').classList.add('on'); await resumeMusic(); lastNarration = -1; setScene(currentTime); } else { speakingIndex = -1; speechSynthesis.cancel(); stopMusic(); } });
+    seek.addEventListener('input', event => { currentTime = Number(event.target.value); soundtrack.currentTime = currentTime; lastNarration = -1; speakingIndex = -1; speechSynthesis.cancel(); lastFrame = performance.now(); });
+    chapters.forEach(chapter => chapter.addEventListener('click', async () => { currentTime = Number(chapter.dataset.time); playing = true; play.textContent = 'Ⅱ'; musicEnabled = true; document.querySelector('#music').classList.add('on'); await resumeMusic(); lastNarration = -1; setScene(currentTime); lastFrame = performance.now(); }));
+    document.querySelector('#voice').addEventListener('click', event => { voiceEnabled = !voiceEnabled; event.currentTarget.classList.toggle('on', voiceEnabled); if (!voiceEnabled) { speakingIndex = -1; speechSynthesis.cancel(); } else { lastNarration = -1; setScene(currentTime); } });
+    document.querySelector('#music').addEventListener('click', async event => { musicEnabled = !musicEnabled; event.currentTarget.classList.toggle('on', musicEnabled); if (musicEnabled) await resumeMusic(); else stopMusic(); });
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
